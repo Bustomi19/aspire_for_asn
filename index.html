@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ASPIRE</title>
+
+  <!-- Bootstrap CSS (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Chart.js (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    body { padding-top: 70px; background:#f5f7fb; }
+    .sidebar { min-height: calc(100vh - 70px); background:#ffffff; border-right:1px solid #e6e9ef; }
+    .card-compact { box-shadow: 0 6px 18px rgba(18,38,63,0.06); }
+    .small-muted { font-size:0.85rem; color:#6b7280; }
+    .role-badge { cursor:pointer; }
+    .tag { font-size:0.8rem; padding: 0.15rem 0.45rem; background:#eef2ff; border-radius:6px; color:#3730a3; }
+    .validated { color: #16a34a; font-weight:600; }
+    .not-validated { color: #dc2626; font-weight:600; }
+    /* Responsive sidebar on small */
+    @media (max-width: 991px) {
+      .sidebar { display:none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top border-bottom">
+  <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center" href="#">
+      <div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(90deg,#4f46e5,#06b6d4);margin-right:10px"></div>
+      ASPIRE - Prototype
+      <small class="ms-2 small-muted">ASPIRE for ASN</small>
+    </a>
+
+    <div class="d-flex align-items-center">
+      <div class="me-3 small-muted">Role:</div>
+      <select id="roleSelect" class="form-select form-select-sm me-3" style="width:170px">
+        <option value="asn">ASN (User)</option>
+        <option value="admin">Admin BKD/BKPSDM</option>
+        <option value="bkn">BKN (Nasional)</option>
+      </select>
+
+      <button class="btn btn-outline-primary btn-sm me-2" onclick="openLoginModal()">Login</button>
+      <div class="dropdown">
+        <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="menuToggle" data-bs-toggle="dropdown" aria-expanded="false">
+          Menu
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="menuToggle">
+          <li><a class="dropdown-item" href="#" onclick="showSection('home')">Home</a></li>
+          <li><a class="dropdown-item" href="#" onclick="showSection('profile')">Profil Saya</a></li>
+          <li><a class="dropdown-item" href="#" onclick="showSection('analysis')">Analisis Kompetensi</a></li>
+          <li><a class="dropdown-item" href="#" onclick="showSection('adminManage')">Manajemen Data (Admin)</a></li>
+          <li><a class="dropdown-item" href="#" onclick="showSection('bknMonitor')">Monitoring Nasional (BKN)</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid">
+  <div class="row g-3">
+
+    <!-- Sidebar (desktop) -->
+    <div class="col-lg-2 d-lg-block sidebar p-3">
+      <h6 class="mb-3">Navigasi Cepat</h6>
+      <div class="list-group">
+        <a class="list-group-item list-group-item-action" href="#" onclick="showSection('home')">Beranda</a>
+        <a class="list-group-item list-group-item-action" href="#" onclick="showSection('profile')">Profil Pribadi</a>
+        <a class="list-group-item list-group-item-action" href="#" onclick="showSection('analysis')">Analisis Kompetensi</a>
+        <a class="list-group-item list-group-item-action" href="#" onclick="showSection('recommendations')">Rekomendasi Karier & Pelatihan</a>
+        <a class="list-group-item list-group-item-action" href="#" onclick="showSection('adminManage')">Manajemen Data ASN</a>
+        <a class="list-group-item list-group-item-action" href="#" onclick="showSection('bknMonitor')">Monitoring Nasional</a>
+        <a class="list-group-item list-group-item-action" href="#" onclick="showSection('integration')">Integrasi SIASN</a>
+      </div>
+
+      <!-- <hr class="my-3">
+      <h6 class="mb-2">Use Case Ringkas</h6>
+      <ul class="small-muted" style="list-style: none; padding-left:0">
+        <li><span class="tag">Login & Autentikasi</span></li>
+        <li class="mt-2"><span class="tag">Pembaruan Profil</span></li>
+        <li class="mt-2"><span class="tag">Analisis Kompetensi</span></li>
+        <li class="mt-2"><span class="tag">Rekomendasi</span></li>
+        <li class="mt-2"><span class="tag">Validasi Data</span></li>
+      </ul> -->
+    </div>
+
+    <!-- Main content -->
+    <div class="col-lg-10 p-3">
+
+      <!-- Home -->
+      <div id="section-home" class="section card-compact p-4 bg-white rounded-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h4>Selamat datang di ASPIRE</h4>
+            <p class="small-muted mb-2">Sistem Manajemen Talenta ASN berbasis AI. Pilih role Anda pada dropdown di kanan atas untuk simulasi use-case: ASN, Admin, atau BKN.</p>
+            <div>
+              <button class="btn btn-sm btn-primary me-2" onclick="showSection('profile')">Mulai: Profil Saya</button>
+              <button class="btn btn-sm btn-outline-primary" onclick="showSection('analysis')">Lihat Analisis Kompetensi</button>
+            </div>
+          </div>
+          <div class="text-end">
+            <div class="small-muted">Prototype berdasarkan dokumen:</div>
+            <div class="mt-1"><strong>ASPIRE - proposal</strong> <div class="small-muted">prototype ASPIRE.docx</div></div>
+          </div>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="p-3 bg-white rounded-3 border card-compact">
+              <h6>Ringkasan Solusi</h6>
+              <p class="small-muted mb-0">Analisis kompetensi ASN, Talent Fit Score (model prediktif), rekomendasi karier/pelatihan, dan dashboard analitik untuk perencanaan suksesi.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 bg-white rounded-3 border card-compact">
+              <h6>Keunggulan</h6>
+              <ul class="small-muted mb-0">
+                <li>Integrasi data ASN</li>
+                <li>Rekomendasi personalisasi</li>
+                <li>Dorongan sistem merit berbasis data</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 bg-white rounded-3 border card-compact">
+              <h6>Dampak</h6>
+              <ul class="small-muted mb-0">
+                <li>Meningkatkan efisiensi penempatan</li>
+                <li>Identifikasi talenta strategis</li>
+                <li>Skalabilitas nasional</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile (ASN) -->
+      <div id="section-profile" class="section mt-4 d-none">
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="p-3 bg-white rounded-3 border">
+              <h5>Profil Saya</h5>
+              <p class="small-muted">Perbarui data Anda — data digunakan untuk analisis kompetensi dan rekomendasi.</p>
+
+              <form id="profileForm" onsubmit="event.preventDefault(); saveProfile();">
+                <input type="hidden" id="profileId" value="asn-001">
+                <div class="mb-2">
+                  <label class="form-label">Nama</label>
+                  <input id="p_name" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">NIP</label>
+                  <input id="p_nip" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">Jabatan</label>
+                  <input id="p_job" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">Unit Kerja</label>
+                  <input id="p_unit" class="form-control">
+                </div>
+
+                <div class="mb-2">
+                  <label class="form-label">Pendidikan Terakhir</label>
+                  <select id="p_education" class="form-select">
+                    <option>-- Pilih --</option>
+                    <option>SMA</option>
+                    <option>D3</option>
+                    <option>S1</option>
+                    <option>S2</option>
+                    <option>S3</option>
+                  </select>
+                </div>
+
+                <div class="mb-2">
+                  <label class="form-label">Pelatihan / Diklat (pisahkan koma)</label>
+                  <textarea id="p_trainings" class="form-control" rows="3" placeholder="Contoh: Diklat Kepemimpinan, Pelatihan TI"></textarea>
+                </div>
+
+                <div class="mb-2">
+                  <label class="form-label">Pengalaman Kerja (tahun)</label>
+                  <input type="number" id="p_experience" class="form-control" min="0" max="50" value="3">
+                </div>
+
+                <div class="d-flex gap-2 mt-3">
+                  <button class="btn btn-primary btn-sm" type="submit">Simpan & Analisis</button>
+                  <button class="btn btn-outline-secondary btn-sm" type="button" onclick="resetProfile()">Reset</button>
+                </div>
+              </form>
+
+              <div class="mt-3 small-muted">
+                <strong>Status Validasi Data:</strong> <span id="profileValidationStatus" class="not-validated">Belum divalidasi</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="p-3 bg-white rounded-3 border">
+              <h5>Ringkasan Profil & Hasil Analisis</h5>
+              <div id="profileSummary" class="small-muted">
+                <p>Nama: <span id="s_name">-</span></p>
+                <p>NIP: <span id="s_nip">-</span></p>
+                <p>Jabatan: <span id="s_job">-</span></p>
+                <p>Pendidikan: <span id="s_education">-</span></p>
+                <p>Pelatihan: <span id="s_trainings">-</span></p>
+                <p>Pengalaman: <span id="s_experience">-</span> tahun</p>
+
+                <hr>
+                <div>
+                  <h6>Talent Fit Score</h6>
+                  <div class="d-flex align-items-center gap-3">
+                    <div style="width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f1f5f9" id="scoreCircle">
+                      <div>
+                        <div id="scoreValue" style="font-size:28px;font-weight:700;">-</div>
+                        <div class="small-muted">/100</div>
+                      </div>
+                    </div>
+                    <div>
+                      <div id="scoreLabel" class="small-muted">Belum dianalisis</div>
+                      <div class="mt-2" id="scoreRecommendation">Rekomendasi: -</div>
+                    </div>
+                  </div>
+
+                  <div class="mt-3">
+                    <button class="btn btn-outline-primary btn-sm" onclick="runAnalysisForCurrentProfile()">Jalankan Analisis Kompetensi (Simulasi AI)</button>
+                    <button class="btn btn-outline-success btn-sm" onclick="showSection('recommendations')">Lihat Rekomendasi Lengkap</button>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analysis & Charts -->
+      <div id="section-analysis" class="section mt-4 d-none">
+        <div class="p-3 bg-white rounded-3 border">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5>Analisis Kompetensi & Dashboard Pribadi</h5>
+            <div class="small-muted">Data & visualisasi hasil AI (simulasi).</div>
+          </div>
+
+          <div class="row mt-3 g-3">
+            <div class="col-md-6">
+              <div class="p-3 border rounded-3">
+                <h6>Kompetensi - Distribusi (Simulasi)</h6>
+                <canvas id="chartCompetency"></canvas>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="p-3 border rounded-3">
+                <h6>Tren Skor Kompetensi (Simulasi)</h6>
+                <canvas id="chartTrend"></canvas>
+              </div>
+            </div>
+
+            <div class="col-12 mt-3">
+              <div class="p-3 border rounded-3">
+                <h6>Interpretasi Singkat</h6>
+                <p class="small-muted" id="analysisInterpretation">Jalankan analisis pada profil untuk melihat interpretasi.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <div id="section-recommendations" class="section mt-4 d-none">
+        <div class="p-3 bg-white rounded-3 border">
+          <h5>Rekomendasi Karier & Pelatihan</h5>
+          <p class="small-muted">Rekomendasi bersifat otomatis (content-based) berdasarkan profil dan Talent Fit Score.</p>
+
+          <div id="recommendationList" class="row g-3 mt-2">
+            <!-- Filled by JS -->
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Admin Manage Data -->
+      <div id="section-adminManage" class="section mt-4 d-none">
+        <div class="p-3 bg-white rounded-3 border">
+          <h5>Manajemen Data ASN (Admin BKD/BKPSDM)</h5>
+          <p class="small-muted">Tambah / edit / validasi data ASN. Validasi diperlukan sebelum analisis AI (use case).</p>
+
+          <div class="mb-3 d-flex gap-2">
+            <button class="btn btn-primary btn-sm" onclick="openAddASNModal()">Tambah ASN</button>
+            <button class="btn btn-outline-secondary btn-sm" onclick="simulateSync()">Sinkronisasi SIASN (Simulasi)</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover" id="asnTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nama</th>
+                  <th>NIP</th>
+                  <th>Unit</th>
+                  <th>Skor</th>
+                  <th>Validasi</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Will be filled by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mt-3 small-muted">
+            <strong>Catatan:</strong> Admin dapat menandai data "divalidasi" sebelum sistem menjalankan analisis AI. Validasi memastikan integritas data (use case: Validasi & Persetujuan Data).
+          </div>
+        </div>
+      </div>
+
+      <!-- BKN Monitoring -->
+      <div id="section-bknMonitor" class="section mt-4 d-none">
+        <div class="p-3 bg-white rounded-3 border">
+          <h5>Monitoring Nasional Talenta (BKN)</h5>
+          <p class="small-muted">Peta talenta nasional dan evaluasi model AI (simulasi).</p>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="p-3 border rounded-3">
+                <h6>Peta Skor Nasional (Simulasi)</h6>
+                <canvas id="chartNational"></canvas>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="p-3 border rounded-3">
+                <h6>Performa Model AI</h6>
+                <p class="small-muted" id="modelPerf">Evaluasi periodik oleh BKN: Akurasi (simulasi) 0.87, AUC (simulasi) 0.91.</p>
+                <div><button class="btn btn-outline-primary btn-sm" onclick="runModelEvaluation()">Jalankan Evaluasi Model (Simulasi)</button></div>
+              </div>
+            </div>
+
+            <div class="col-12 mt-3">
+              <div class="p-3 border rounded-3">
+                <h6>Insight Cepat</h6>
+                <ul id="nationalInsights" class="small-muted mb-0">
+                  <!-- filled by JS -->
+                </ul>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Integration -->
+      <div id="section-integration" class="section mt-4 d-none">
+        <div class="p-3 bg-white rounded-3 border">
+          <h5>Integrasi SIASN</h5>
+          <p class="small-muted">Fitur integrasi dua arah (simulasi). Tombol sinkronisasi melakukan simulasi pull/push data.</p>
+
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary btn-sm" onclick="simulateIntegration('pull')">Tarik data dari SIASN (pull)</button>
+            <button class="btn btn-outline-success btn-sm" onclick="simulateIntegration('push')">Kirim data ke SIASN (push)</button>
+          </div>
+
+          <div class="mt-3" id="integrationLog"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modals -->
+<!-- Login Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form onsubmit="event.preventDefault(); doLogin();">
+        <div class="modal-header">
+          <h5 class="modal-title">Login (Simulasi)</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-2">
+            <label class="form-label">Username</label>
+            <input id="loginUser" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Password</label>
+            <input id="loginPass" type="password" class="form-control" required>
+          </div>
+          <div class="form-text small-muted">Ini simulasi — login tidak terhubung ke server nyata.</div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+          <button class="btn btn-primary btn-sm" type="submit">Login</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Add ASN Modal -->
+<div class="modal fade" id="addASNModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <form onsubmit="event.preventDefault(); saveASNFromModal();">
+        <div class="modal-header">
+          <h5 class="modal-title">Tambah / Edit ASN</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="asn_edit_index" value="-1">
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label class="form-label">Nama</label>
+              <input id="a_name" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">NIP</label>
+              <input id="a_nip" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Unit Kerja</label>
+              <input id="a_unit" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Jabatan</label>
+              <input id="a_job" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Pendidikan</label>
+              <select id="a_education" class="form-select">
+                <option>S1</option>
+                <option>S2</option>
+                <option>S3</option>
+                <option>D3</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Pengalaman (tahun)</label>
+              <input type="number" id="a_exp" class="form-control" value="2">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Pelatihan (pisahkan koma)</label>
+              <textarea id="a_tr" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+          <button class="btn btn-primary btn-sm" type="submit">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS (CDN) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/*
+  ASPIRE Prototype - Frontend-only simulation
+  - Role-based UI toggle
+  - Profile CRUD (local JS)
+  - Analysis simulation: compute Talent Fit Score (0-100) heuristically
+  - Recommendations based on score
+  - Admin manage table + validate
+  - BKN national chart + model evaluation simulation
+*/
+
+/* --------------------------
+   In-memory "database" (simulate)
+   -------------------------- */
+let profiles = [
+  // sample ASN entries
+  { id:'asn-001', name:'Andi Saputra', nip:'198501012010011001', unit:'BKD', job:'Staff Pengadaan', education:'S1', trainings:['Diklat Kepemimpinan'], exp:5, validated:false, score:null},
+  { id:'asn-002', name:'Siti Rahma', nip:'199002142012021002', unit:'BKPSDM', job:'Analis SDM', education:'S2', trainings:['Pelatihan TI','Diklat Kepemimpinan'], exp:8, validated:true, score:78},
+  { id:'asn-003', name:'Budi Santoso', nip:'198807032009011003', unit:'BKD', job:'Kepala Subbag', education:'S1', trainings:[], exp:12, validated:true, score:85}
+];
+
+/* Current session (simple) */
+let currentRole = 'asn';
+let currentProfileId = 'asn-001';
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('roleSelect').addEventListener('change', (e) => {
+    currentRole = e.target.value;
+    renderByRole();
+  });
+
+  // load default profile into form
+  loadProfileToForm(currentProfileId);
+  renderASNTable();
+  initCharts();
+  renderRecommendations();
+  renderNationalInsights();
+});
+
+/* --------------------------
+   Role-based rendering
+   -------------------------- */
+function renderByRole() {
+  // show/hide sections depending on role
+  document.querySelectorAll('.section').forEach(s => s.classList.add('d-none'));
+  if (currentRole === 'asn') {
+    showSection('profile');
+  } else if (currentRole === 'admin') {
+    showSection('adminManage');
+  } else if (currentRole === 'bkn') {
+    showSection('bknMonitor');
+  }
+}
+
+/* --------------------------
+   Navigation helper
+   -------------------------- */
+function showSection(id) {
+  document.querySelectorAll('[id^="section-"]').forEach(s => s.classList.add('d-none'));
+  document.getElementById('section-' + id).classList.remove('d-none');
+  // update charts or content if necessary
+  if (id === 'analysis') {
+    updateCompetencyChart();
+    updateTrendChart();
+  }
+  if (id === 'recommendations') {
+    renderRecommendations();
+  }
+}
+
+/* --------------------------
+   Login modal (simulasi)
+   -------------------------- */
+function openLoginModal() {
+  const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+  loginModal.show();
+}
+
+function doLogin() {
+  const user = document.getElementById('loginUser').value;
+  // Simple simulated auth
+  alert('Login simulasi berhasil sebagai: ' + user);
+  bootstrap.Modal.getInstance(document.getElementById('loginModal')).hide();
+}
+
+/* --------------------------
+   Profile functions
+   -------------------------- */
+function loadProfileToForm(id) {
+  const p = profiles.find(x => x.id === id) || profiles[0];
+  if (!p) return;
+  currentProfileId = p.id;
+  document.getElementById('profileId').value = p.id;
+  document.getElementById('p_name').value = p.name;
+  document.getElementById('p_nip').value = p.nip;
+  document.getElementById('p_job').value = p.job;
+  document.getElementById('p_unit').value = p.unit;
+  document.getElementById('p_education').value = p.education;
+  document.getElementById('p_trainings').value = (p.trainings || []).join(', ');
+  document.getElementById('p_experience').value = p.exp || 0;
+
+  document.getElementById('s_name').innerText = p.name;
+  document.getElementById('s_nip').innerText = p.nip;
+  document.getElementById('s_job').innerText = p.job;
+  document.getElementById('s_education').innerText = p.education;
+  document.getElementById('s_trainings').innerText = (p.trainings || []).join(', ') || '-';
+  document.getElementById('s_experience').innerText = p.exp || 0;
+
+  document.getElementById('profileValidationStatus').className = p.validated ? 'validated' : 'not-validated';
+  document.getElementById('profileValidationStatus').innerText = p.validated ? 'Sudah divalidasi' : 'Belum divalidasi';
+
+  // show score if exist
+  if (p.score !== null && p.score !== undefined) {
+    setScoreDisplay(p.score);
+  } else {
+    resetScoreDisplay();
+  }
+}
+
+function saveProfile() {
+  const id = document.getElementById('profileId').value || ('asn-' + Date.now());
+  const p = {
+    id,
+    name: document.getElementById('p_name').value,
+    nip: document.getElementById('p_nip').value,
+    job: document.getElementById('p_job').value,
+    unit: document.getElementById('p_unit').value,
+    education: document.getElementById('p_education').value,
+    trainings: document.getElementById('p_trainings').value.split(',').map(s => s.trim()).filter(Boolean),
+    exp: Number(document.getElementById('p_experience').value),
+    validated: false,
+    score: null
+  };
+
+  // replace or push
+  const idx = profiles.findIndex(x => x.id === id);
+  if (idx >= 0) profiles[idx] = p; else profiles.push(p);
+
+  currentProfileId = p.id;
+  loadProfileToForm(p.id);
+  renderASNTable();
+  alert('Profil tersimpan. Data perlu divalidasi oleh Admin sebelum analisis dianggap final.');
+}
+
+/* Reset profile form */
+function resetProfile() {
+  loadProfileToForm(currentProfileId);
+  resetScoreDisplay();
+}
+
+/* --------------------------
+   Analysis simulation (Talent Fit Score)
+   - Heuristic: combine education, trainings, experience, and random factor
+   - In real system: replace with API call to ML model (RandomForest/GBM)
+   -------------------------- */
+function runAnalysisForCurrentProfile() {
+  const p = profiles.find(x => x.id === currentProfileId);
+  if (!p) {
+    alert('Profil tidak ditemukan.');
+    return;
+  }
+  if (!p.validated) {
+    if (!confirm('Data belum divalidasi. Lanjutkan analisis simulasi? (di produksi: harus divalidasi terlebih dahulu)')) {
+      return;
+    }
+  }
+
+  const score = computeTalentFitScore(p);
+  p.score = Math.round(score);
+  setScoreDisplay(p.score);
+
+  // generate sample interpretation
+  const label = score >= 80 ? 'Sangat Sesuai' : (score >= 65 ? 'Cukup Sesuai' : 'Perlu Pengembangan');
+  document.getElementById('scoreLabel').innerText = label;
+  document.getElementById('scoreRecommendation').innerHTML = generateRecommendationText(p, p.score);
+
+  // update tables and charts
+  renderASNTable();
+  updateCompetencyChart();
+  updateTrendChart();
+}
+
+/* Heuristic scoring */
+function computeTalentFitScore(p) {
+  let base = 40;
+  // education boost
+  if (p.education === 'S3') base += 18;
+  else if (p.education === 'S2') base += 14;
+  else if (p.education === 'S1') base += 10;
+  else if (p.education === 'D3') base += 6;
+  // trainings
+  const tcount = (p.trainings || []).length;
+  base += Math.min(12, tcount * 4);
+  // experience
+  base += Math.min(20, (p.exp || 0) * 1.6);
+  // job match heuristic (simple)
+  if (p.job && p.job.toLowerCase().includes('kepala')) base += 6;
+  // small randomness to simulate model uncertainty
+  const noise = (Math.random() * 8) - 4;
+  let score = base + noise;
+  if (score > 98) score = 98;
+  if (score < 20) score = 20;
+  return score;
+}
+
+function generateRecommendationText(p, score) {
+  let rec = '';
+  if (score >= 85) {
+    rec = '<strong>Rekomendasi:</strong> Kandidat sangat layak dipertimbangkan untuk penempatan strategis. Rekomendasi: rotasi ke posisi dengan pengaruh lebih besar, program mentoring tingkat lanjut.';
+  } else if (score >= 70) {
+    rec = '<strong>Rekomendasi:</strong> Kandidat memenuhi syarat pada sejumlah posisi. Rekomendasi: ikuti diklat kepemimpinan dan program penguatan kompetensi teknis.';
+  } else {
+    rec = '<strong>Rekomendasi:</strong> Perlu pengembangan kompetensi. Rekomendasi: pelatihan teknis, mentoring, dan rotasi tugas untuk pengalaman tambahan.';
+  }
+  rec += '<div class="mt-2"><em>Catatan:</em> Rekomendasi bersifat otomatis (simulasi content-based). Di produksi: gabungkan output model dan validasi admin.</div>';
+  return rec;
+}
+
+function setScoreDisplay(val) {
+  document.getElementById('scoreValue').innerText = val;
+  document.getElementById('scoreLabel').innerText = val >= 80 ? 'Sangat Sesuai' : (val >= 65 ? 'Cukup Sesuai' : 'Perlu Pengembangan');
+  document.getElementById('scoreRecommendation').innerHTML = 'Rekomendasi singkat: ' + (val>=80 ? 'Posisi senior, mentoring' : val>=65 ? 'Pelatihan & rotasi' : 'Pelatihan intensif');
+}
+
+function resetScoreDisplay() {
+  document.getElementById('scoreValue').innerText = '-';
+  document.getElementById('scoreLabel').innerText = 'Belum dianalisis';
+  document.getElementById('scoreRecommendation').innerText = 'Rekomendasi: -';
+}
+
+/* --------------------------
+   Admin: Manage ASN table
+   -------------------------- */
+function renderASNTable() {
+  const tbody = document.querySelector('#asnTable tbody');
+  tbody.innerHTML = '';
+  profiles.forEach((p, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td>${p.name}</td>
+      <td>${p.nip}</td>
+      <td>${p.unit || '-'}</td>
+      <td>${p.score !== null && p.score !== undefined ? p.score : '-'}</td>
+      <td>${p.validated ? '<span class="validated">Divalidasi</span>' : '<span class="not-validated">Belum</span>'}</td>
+      <td>
+        <button class="btn btn-sm btn-outline-primary" onclick="editASN(${i})">Edit</button>
+        <button class="btn btn-sm btn-success" onclick="validateASN(${i})">${p.validated ? 'Batalkan Validasi' : 'Validasi'}</button>
+        <button class="btn btn-sm btn-secondary" onclick="analyzeASN(${i})">Analisis</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function openAddASNModal() {
+  document.getElementById('asn_edit_index').value = -1;
+  document.getElementById('a_name').value = '';
+  document.getElementById('a_nip').value = '';
+  document.getElementById('a_unit').value = '';
+  document.getElementById('a_job').value = '';
+  document.getElementById('a_education').value = 'S1';
+  document.getElementById('a_exp').value = 1;
+  document.getElementById('a_tr').value = '';
+  const m = new bootstrap.Modal(document.getElementById('addASNModal'));
+  m.show();
+}
+
+function saveASNFromModal() {
+  const idx = Number(document.getElementById('asn_edit_index').value);
+  const obj = {
+    id: idx >= 0 ? profiles[idx].id : 'asn-' + Date.now(),
+    name: document.getElementById('a_name').value,
+    nip: document.getElementById('a_nip').value,
+    unit: document.getElementById('a_unit').value,
+    job: document.getElementById('a_job').value,
+    education: document.getElementById('a_education').value,
+    trainings: document.getElementById('a_tr').value.split(',').map(s=>s.trim()).filter(Boolean),
+    exp: Number(document.getElementById('a_exp').value),
+    validated: false,
+    score: null
+  };
+  if (idx >= 0) profiles[idx] = obj; else profiles.push(obj);
+  renderASNTable();
+  bootstrap.Modal.getInstance(document.getElementById('addASNModal')).hide();
+}
+
+function editASN(index) {
+  const p = profiles[index];
+  document.getElementById('asn_edit_index').value = index;
+  document.getElementById('a_name').value = p.name;
+  document.getElementById('a_nip').value = p.nip;
+  document.getElementById('a_unit').value = p.unit;
+  document.getElementById('a_job').value = p.job;
+  document.getElementById('a_education').value = p.education;
+  document.getElementById('a_exp').value = p.exp;
+  document.getElementById('a_tr').value = (p.trainings||[]).join(', ');
+  const m = new bootstrap.Modal(document.getElementById('addASNModal'));
+  m.show();
+}
+
+function validateASN(index) {
+  profiles[index].validated = !profiles[index].validated;
+  renderASNTable();
+}
+
+/* Admin: analyze one ASN (simulate AI) */
+function analyzeASN(index) {
+  const p = profiles[index];
+  if (!p.validated) {
+    if (!confirm('Data belum divalidasi. Lanjutkan analisis simulasi?')) return;
+  }
+  const score = Math.round(computeTalentFitScore(p));
+  p.score = score;
+  alert('Analisis selesai. Skor: ' + score);
+  renderASNTable();
+  updateCompetencyChart();
+  updateTrendChart();
+}
+
+/* Simulate SIASN sync (admin) */
+function simulateSync() {
+  alert('Simulasi sinkronisasi: melakukan pull data terbaru dari SIASN (simulated).');
+  // For prototype, just push one fake record
+  const fake = { id:'asn-' + Date.now(), name:'Integrasi SIASN - Baru', nip:'999999999999', unit:'Dinas X', job:'Staf', education:'S1', trainings:[], exp:1, validated:true, score:45 };
+  profiles.push(fake);
+  renderASNTable();
+}
+
+/* --------------------------
+   Recommendations rendering
+   -------------------------- */
+function renderRecommendations() {
+  const container = document.getElementById('recommendationList');
+  container.innerHTML = '';
+  // simple content-based: for each profile, generate 1-2 recommendations
+  const p = profiles.find(x => x.id === currentProfileId) || profiles[0];
+  const recs = getRecommendationsForProfile(p);
+  recs.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'col-md-6';
+    div.innerHTML = `<div class="p-3 border rounded-3 bg-white">
+      <h6>${r.title}</h6>
+      <p class="small-muted mb-1">${r.description}</p>
+      <div class="small-muted">Alasan: ${r.reason}</div>
+      <div class="mt-2"><button class="btn btn-sm btn-outline-primary">Tambahkan ke Rencana Pengembangan</button></div>
+    </div>`;
+    container.appendChild(div);
+  });
+}
+
+function getRecommendationsForProfile(p) {
+  if (!p) return [];
+  const recs = [];
+  const score = p.score || computeTalentFitScore(p);
+
+  if (score >= 80) {
+    recs.push({ title: 'Rotasi ke Posisi Strategis', description: 'Rotasi ke posisi dengan cakupan manajerial.', reason: 'Skor tinggi menunjukkan kesiapan untuk peran lebih strategis.'});
+    recs.push({ title: 'Program Mentoring Lanjutan', description: 'Mentoring 1-on-1 dengan pejabat senior.', reason: 'Perkuat kapabilitas kepemimpinan.'});
+  } else if (score >= 65) {
+    recs.push({ title: 'Diklat Kepemimpinan Menengah', description: 'Pelatihan kepemimpinan tingkat menengah.', reason: 'Meningkatkan kompetensi untuk tugas yang lebih besar.'});
+    recs.push({ title: 'Rotasi Tugas Sementara', description: 'Rotasi untuk menambah pengalaman lapangan.', reason: 'Eksposur lebih luas mempercepat pengembangan.'});
+  } else {
+    recs.push({ title: 'Pelatihan Teknis Intensif', description: 'Kursus teknis berdasarkan kebutuhan unit kerja.', reason: 'Tingkatkan kapabilitas inti posisi.'});
+    recs.push({ title: 'Program Mentoring & Coaching', description: 'Pendampingan praktis dari supervisor.', reason: 'Bantu peningkatan kinerja terarah.'});
+  }
+  return recs;
+}
+
+/* --------------------------
+   Charts (Chart.js)
+   -------------------------- */
+let competencyChart, trendChart, nationalChart;
+
+function initCharts() {
+  // competency donut
+  const ctx1 = document.getElementById('chartCompetency').getContext('2d');
+  competencyChart = new Chart(ctx1, {
+    type: 'doughnut',
+    data: {
+      labels: ['Kompetensi Teknis','Kompetensi Manajerial','Komunikasi','Kepatuhan SDM','Inovasi'],
+      datasets: [{ data: [20,20,20,20,20], hoverOffset: 6 }]
+    },
+    options: { plugins:{ legend:{ position:'bottom' } } }
+  });
+
+  // trend line
+  const ctx2 = document.getElementById('chartTrend').getContext('2d');
+  trendChart = new Chart(ctx2, {
+    type: 'line',
+    data: {
+      labels: ['T-5','T-4','T-3','T-2','T-1','Sekarang'],
+      datasets: [{ label:'Talent Fit Score', data:[50,55,60,62,65,70], fill:true, tension:0.4 }]
+    },
+    options: { scales:{ y:{ suggestedMin:0, suggestedMax:100 } }, plugins:{ legend:{ display:false } } }
+  });
+
+  // national bar (simulated)
+  const ctx3 = document.getElementById('chartNational').getContext('2d');
+  nationalChart = new Chart(ctx3, {
+    type: 'bar',
+    data: { labels: ['Aceh','Jawa Barat','Jakarta','Jawa Timur','Sumatera Utara','Sulawesi'], datasets:[{ label:'Avg Talent Score', data:[60,72,78,70,65,62], barThickness:28 }] },
+    options: { plugins:{ legend:{ display:false }}, scales:{ y:{ suggestedMin:0, suggestedMax:100 } } }
+  });
+}
+
+function updateCompetencyChart() {
+  // reflect current profile: distribute scores by simple heuristic
+  const p = profiles.find(x => x.id === currentProfileId) || profiles[0];
+  const base = p && p.score ? p.score : 60;
+  const data = [
+    Math.round(base * 0.28),
+    Math.round(base * 0.22),
+    Math.round(base * 0.2),
+    Math.round(base * 0.16),
+    Math.round(base * 0.14)
+  ];
+  competencyChart.data.datasets[0].data = data;
+  competencyChart.update();
+  // interpretation
+  document.getElementById('analysisInterpretation').innerText = `Profil ${p.name}: distribusi kompetensi menunjukkan area prioritas. Skor keseluruhan: ${p.score || '-'}. Gunakan rekomendasi untuk pengembangan.`;
+}
+
+function updateTrendChart() {
+  const p = profiles.find(x => x.id === currentProfileId) || profiles[0];
+  const now = p.score || Math.round(computeTalentFitScore(p));
+  // simulate trend based on experience
+  const trend = [
+    Math.max(30, now - 12),
+    Math.max(34, now - 9),
+    Math.max(40, now - 6),
+    Math.max(46, now - 3),
+    Math.max(52, now - 1),
+    now
+  ];
+  trendChart.data.datasets[0].data = trend;
+  trendChart.update();
+}
+
+/* --------------------------
+   BKN model evaluation simulation
+   -------------------------- */
+function runModelEvaluation() {
+  // Simulate evaluation metrics
+  document.getElementById('modelPerf').innerHTML = 'Evaluasi periodik (simulasi): Accuracy=0.88, Precision=0.85, Recall=0.83, AUC=0.92';
+  const insights = document.getElementById('nationalInsights');
+  insights.innerHTML = '';
+  const items = [
+    'Identifikasi 120 talenta potensial tingkat nasional.',
+    'Konsentrasi talenta tinggi di wilayah Jakarta dan Jawa Barat.',
+    'Rekomendasi: perlu penambahan program pengembangan untuk wilayah Sulawesi.'
+  ];
+  items.forEach(it => {
+    const li = document.createElement('li'); li.innerText = it;
+    insights.appendChild(li);
+  });
+}
+
+/* --------------------------
+   Integration simulation
+   -------------------------- */
+function simulateIntegration(mode) {
+  const log = document.getElementById('integrationLog');
+  const time = new Date().toLocaleString();
+  if (mode === 'pull') {
+    log.innerHTML += `<div class="small-muted">[${time}] Pull dari SIASN: 5 record diperbarui (simulasi).</div>`;
+    // add a simulated record
+    const fake = { id:'asn-' + Date.now(), name:'SIASN Pulled', nip:'5555555555', unit:'Dinas Y', job:'Staf', education:'S1', trainings:[], exp:2, validated:false, score:null};
+    profiles.push(fake);
+  } else {
+    log.innerHTML += `<div class="small-muted">[${time}] Push ke SIASN: 3 record dikirim (simulasi).</div>`;
+  }
+  renderASNTable();
+}
+
+function simulateSync() {
+  simulateIntegration('pull');
+}
+
+/* --------------------------
+   Utilities & helpers
+   -------------------------- */
+function editProfileById(id) {
+  currentProfileId = id;
+  loadProfileToForm(id);
+  showSection('profile');
+}
+
+/* National insights initial */
+function renderNationalInsights() {
+  const ul = document.getElementById('nationalInsights');
+  ul.innerHTML = '';
+  const defaultItems = [
+    'Distribusi talenta menampilkan beberapa cluster wilayah.',
+    'Perlu peningkatan program SDM di daerah 3T.'
+  ];
+  defaultItems.forEach(it => {
+    const li = document.createElement('li'); li.innerText = it;
+    ul.appendChild(li);
+  });
+}
+
+/* Render initial ASN table with edit link to profile */
+function renderASNTable() {
+  const tbody = document.querySelector('#asnTable tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  profiles.forEach((p, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td><a href="#" onclick="editProfileById('${p.id}'); return false;">${p.name}</a></td>
+      <td>${p.nip}</td>
+      <td>${p.unit || '-'}</td>
+      <td>${p.score !== null && p.score !== undefined ? p.score : '-'}</td>
+      <td>${p.validated ? '<span class="validated">Divalidasi</span>' : '<span class="not-validated">Belum</span>'}</td>
+      <td>
+        <button class="btn btn-sm btn-outline-primary" onclick="editASN(${i})">Edit</button>
+        <button class="btn btn-sm btn-success" onclick="validateASN(${i})">${p.validated ? 'Batalkan Validasi' : 'Validasi'}</button>
+        <button class="btn btn-sm btn-secondary" onclick="analyzeASN(${i})">Analisis</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+/* Avoid duplicate definition after function above - keep final render */
+renderASNTable();
+
+/* Expose some functions globally for onclicks */
+window.openLoginModal = openLoginModal;
+window.showSection = showSection;
+window.runAnalysisForCurrentProfile = runAnalysisForCurrentProfile;
+window.openAddASNModal = openAddASNModal;
+window.editASN = editASN;
+window.validateASN = validateASN;
+window.analyzeASN = analyzeASN;
+window.simulateSync = simulateSync;
+window.simulateIntegration = simulateIntegration;
+window.runModelEvaluation = runModelEvaluation;
+window.saveProfile = saveProfile;
+window.resetProfile = resetProfile;
+
+</script>
+</body>
+</html>
